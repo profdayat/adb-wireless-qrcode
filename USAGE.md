@@ -6,11 +6,9 @@
 ./adb-wifi-qr.sh
 ```
 
-## What's New - Security Fork
+## Security Features
 
-This is a security-hardened fork of the original [profdayat/adb-wireless-qrcode](https://github.com/profdayat/adb-wireless-qrcode) with comprehensive security improvements.
-
-### Key Security Features
+The script includes these security hardening measures (contributed by [max-flizpay](https://github.com/max-flizpay) in PR #2):
 
 ✅ Cryptographically secure random generation  
 ✅ Password masked in terminal output  
@@ -57,7 +55,17 @@ export ADB_PORT_RANGE_END=50000
 
 ### Discovery Timeout
 
-Default is 60 seconds. Modify in script if needed.
+Default is 60 seconds. Change it with an environment variable:
+
+```bash
+ADB_DISCOVER_TIMEOUT=120 ./adb-wifi-qr.sh
+```
+
+### Debug Mode
+
+```bash
+DEBUG=1 ./adb-wifi-qr.sh
+```
 
 ## Troubleshooting
 
@@ -87,5 +95,4 @@ Install the required tools using the commands above.
 
 ## Repository
 
-- **Secure Fork:** https://github.com/max-flizpay/adb-wireless-qrcode
-- **Original:** https://github.com/profdayat/adb-wireless-qrcode
+https://github.com/profdayat/adb-wireless-qrcode

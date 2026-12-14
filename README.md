@@ -96,4 +96,4 @@ Details are in [SECURITY_IMPROVEMENTS.md](SECURITY_IMPROVEMENTS.md). Security ha
 
 ## License
 
-Developed by [profdayat](https://github.com/profdayat) and released under the MIT License.
+Developed by [profdayat](https://github.com/profdayat) and released under the [MIT License](LICENSE).

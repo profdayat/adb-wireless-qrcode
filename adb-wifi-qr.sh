@@ -242,7 +242,7 @@ function main() {
     # Set trap to ensure cleanup on exit
     trap cleanup EXIT
     
-    echo "📱 ADB Wireless Debugging - by Max [https://flizpay.de]"
+    echo "📱 ADB Wireless Debugging via QR Code - by profdayat [https://github.com/profdayat/adb-wireless-qrcode]"
     echo ""
     
     # Check dependencies first
