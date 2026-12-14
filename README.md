@@ -1,66 +1,99 @@
-# ADB Wireless Debugging via QR Code 
+# ADB Wireless Debugging via QR Code
 
-This script simplifies wireless ADB debugging by allowing seamless pairing and connection using a QR code—no manual IP or port entry required!
+Pair and connect your Android device to ADB over Wi-Fi by scanning a QR code in your terminal. No manual IP or port entry required.
 
-## Why Use This?
+## Table of Contents
 
-Tired of manually pairing and connecting your ADB device over Wi-Fi? This script streamlines the process by:
-
-- 🔍 **QR Code-Based Pairing** – No need to enter IP addresses or ports manually. Just scan and connect!  
-- ⚡ **Automatic Pairing & Connection** – Detects available ADB devices and establishes a connection effortlessly.  
-- 🔄 **Smart Port Detection** – Scans for open ADB ports and attempts reconnection if needed.  
-- 🛠️ **Built-in Troubleshooting** – Helps diagnose connection issues with fallback mechanisms.  
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Configuration](#configuration)
+- [Troubleshooting](#troubleshooting)
+- [Security](#security)
+- [License](#license)
 
 ## Features
 
-- 📷 **QR Code Generation** – Instantly generate a QR code for easy pairing.
-- 🔎 **Automatic Device Detection** – Finds available ADB devices using mDNS.
-- 🔗 **Auto-Pairing & Connection** – Connects to the device immediately after scanning.
-- 🚀 **Smart Port Scanning** – If no port is found, it attempts alternative connection methods.
-- 🛡️ **Failsafe Mechanism** – If connection fails, it suggests troubleshooting steps.
+- 📷 **QR code pairing**: generates a pairing QR code directly in the terminal.
+- 🔎 **Automatic discovery**: finds the device through `adb mdns services`.
+- 🔗 **Auto pair and connect**: pairs right after the scan, then finds the connect port automatically.
+- 🔄 **Retry logic**: rescans ports and pings the device up to 3 times if the connection fails.
+- 🛡️ **Secure by default**: credentials come from `/dev/urandom`, the password is never printed, and all inputs are validated.
 
-## Prerequisites
+## Requirements
 
-Before running this script, ensure your system has the following dependencies installed:
+- Android 11 or newer (Wireless debugging is required)
+- Computer and Android device on the **same Wi-Fi network**
+- `adb`, `nmap`, `fping` and `qrencode`
 
-- `adb`
-- `nmap`
-- `fping`
-- `qrencode`
+| OS | Install command |
+|---|---|
+| Ubuntu / Debian | `sudo apt update && sudo apt install -y adb nmap fping qrencode` |
+| macOS (Homebrew) | `brew install android-platform-tools nmap fping qrencode` |
 
-If they are not installed, you can install them using the following command on Ubuntu 24.04:
+The script checks these dependencies on startup and tells you which ones are missing.
+
+## Installation
 
 ```sh
-sudo apt update && sudo apt install adb nmap fping qrencode -y
+git clone https://github.com/profdayat/adb-wireless-qrcode.git
+cd adb-wireless-qrcode
+chmod +x adb-wifi-qr.sh
 ```
 
 ## Usage
 
-1. Enable "Wireless Debugging" on your Android device:
-   - Go to *Settings* > *Developer options* > *Wireless debugging*.
-   - Select "Pair device with QR code".
-2. Run the script in the terminal:
+1. Run the script:
    ```sh
    ./adb-wifi-qr.sh
    ```
-3. Scan the QR Code displayed in the terminal using your Android device.
-4. Wait for the script to detect and pair with the device automatically.
-5. If pairing is successful, the script will attempt to connect to the device via ADB.
-6. Once connected, you can use ADB as usual:
+2. On your Android device, open **Settings → Developer options → Wireless debugging** and tap **Pair device with QR code**.
+3. Scan the QR code shown in the terminal.
+4. The script pairs and connects automatically. Verify the connection:
    ```sh
    adb devices
    ```
 
-## Recommendation for Android 11+
+See [USAGE.md](USAGE.md) for a more detailed guide.
 
-For Android 11 and newer versions, ensure the following additional steps:
+## Configuration
 
-- 🔓 Keep the device screen **unlocked** during the pairing and connection process.
-- 🔄 If the device fails to appear in `adb mdns services`, try toggling "Wireless Debugging" off and on.
-- 🛠️ Some devices may require **USB debugging enabled** before enabling wireless debugging.
-- 📡 Ensure both your **PC and Android device** are connected to the **same Wi-Fi network**.
+Set these environment variables to change how the script behaves:
+
+| Variable | Default | Description |
+|---|---|---|
+| `ADB_DISCOVER_TIMEOUT` | `60` | Seconds to wait for the device to scan the QR code |
+| `ADB_PORT_RANGE_START` | `30000` | First port to scan for the ADB connect port |
+| `ADB_PORT_RANGE_END` | `50000` | Last port to scan for the ADB connect port |
+| `DEBUG` | `0` | Set to `1` for verbose output |
+
+Example:
+
+```sh
+ADB_DISCOVER_TIMEOUT=120 DEBUG=1 ./adb-wifi-qr.sh
+```
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `Missing required dependencies` | Install the tools listed in [Requirements](#requirements). |
+| No device found before the timeout | Check both devices are on the same Wi-Fi, keep the phone screen unlocked, and toggle Wireless debugging off and on. |
+| Pairing succeeds but connection fails | Some devices need USB debugging enabled first. Check your firewall and turn off any VPN. |
+| Device doesn't appear in `adb mdns services` | Restart ADB with `adb kill-server`, then run the script again. |
+
+Still stuck? Run with `DEBUG=1` to see each step.
+
+## Security
+
+- Pairing name and password are generated with `/dev/urandom`.
+- The password is never shown in terminal output.
+- Discovered IP addresses and ports are validated before use.
+- Credentials are cleared when the script exits.
+
+Details are in [SECURITY_IMPROVEMENTS.md](SECURITY_IMPROVEMENTS.md). Security hardening contributed by [max-flizpay](https://github.com/max-flizpay).
 
 ## License
 
-This script is developed by [profdayat](https://github.com/profdayat) and released under the MIT License.
-
+Developed by [profdayat](https://github.com/profdayat) and released under the MIT License.
